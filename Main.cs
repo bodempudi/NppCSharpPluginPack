@@ -7,6 +7,7 @@ using NppDemo.Tests;
 using NppDemo.Utils;
 using ScriptFormatter.Core.Errors;
 using ScriptFormatter.Core.Formatting;
+using ScriptFormatter.Core.Formatting.Custom;
 using ScriptFormatter.Core.Validation;
 using System;
 using System.Collections.Generic;
@@ -325,10 +326,10 @@ namespace Kbg.NppPluginNET
                     return;
                 }
 
-                var formatter = new SqlFormatterService();
+                var formatter = new CustomSqlFormatterService();
                 string formattedsql = formatter.Format(sql);
                 SetCurrentEditorText(formattedsql);
-                ShowSqlErrors(null);
+                HideSqlErrors(); 
             }
             catch (Exception ex)
             {
@@ -338,6 +339,19 @@ namespace Kbg.NppPluginNET
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
+        }
+        private static void HideSqlErrors()
+        {
+            if (_errorPanel == null)
+            {
+                return;
+            }
+
+            Win32.SendMessage(
+                PluginBase.nppData._nppHandle,
+                (uint)NppMsg.NPPM_DMMHIDE,
+                0,
+                _errorPanel.Handle);
         }
         private static void SetCurrentEditorText(string text)
         {
