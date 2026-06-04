@@ -106,64 +106,14 @@ namespace Kbg.NppPluginNET
 
         static internal void CommandMenuInit()
         {
-            // first make it so that all references to any third-party dependencies point to the correct location
-            // see https://github.com/oleg-shilo/cs-script.npp/issues/66#issuecomment-1086657272 for more info
             AppDomain.CurrentDomain.AssemblyResolve += LoadDependency;
-            
-            // load translations at startup
+
             Translator.ResetTranslations(true);
 
-            // Initialization of your plugin commands
-
-            // with function :
-            // SetCommand(int index,                            // zero based number to indicate the order of command
-            //            string commandName,                   // the command name that you want to see in plugin menu
-            //            NppFuncItemDelegate functionPointer,  // the symbol of function (function pointer) associated with this command. The body should be defined below. See Step 4.
-            //            ShortcutKey *shortcut,                // optional. Define a shortcut to trigger this command
-            //            bool check0nInit                      // optional. Make this menu item be checked visually
-            //            );
-            
-            // the "&" before the "D" means that D is an accelerator key for selecting this option 
-            PluginBase.SetCommand(0, Translator.GetTranslatedMenuItem("&Documentation"), Docs);
-            // the "&" before the "b" means that B is an accelerator key for selecting this option 
-            PluginBase.SetCommand(1, Translator.GetTranslatedMenuItem("A&bout"), ShowAboutForm); IdAboutForm = 1;
-            PluginBase.SetCommand(2, Translator.GetTranslatedMenuItem("&Settings"), OpenSettings);
-            PluginBase.SetCommand(3, Translator.GetTranslatedMenuItem("Selection &Remembering Form"), OpenSelectionRememberingForm); IdSelectionRememberingForm = 3;
-            PluginBase.SetCommand(4, Translator.GetTranslatedMenuItem("Run &tests"), TestRunner.RunAll);
-            
-            // this inserts a separator
-            PluginBase.SetCommand(5, Translator.GetTranslatedMenuItem("---"), null);
-            PluginBase.SetCommand(6, Translator.GetTranslatedMenuItem("Use NanInf class for -inf, inf, nan!!"), PrintNanInf);
-            PluginBase.SetCommand(7, Translator.GetTranslatedMenuItem("Hello Notepad++"), HelloFX);
-            PluginBase.SetCommand(8, Translator.GetTranslatedMenuItem("What is Notepad++?"), WhatIsNpp);
-
-            PluginBase.SetCommand(9, Translator.GetTranslatedMenuItem("---"), null);
-            PluginBase.SetCommand(10, Translator.GetTranslatedMenuItem("Current &Full Path"), InsertCurrentFullFilePath);
-            PluginBase.SetCommand(11, Translator.GetTranslatedMenuItem("Current Directory"), InsertCurrentDirectory);
-
-            PluginBase.SetCommand(12, Translator.GetTranslatedMenuItem("---"), null);
-            
-            PluginBase.SetCommand(13, Translator.GetTranslatedMenuItem("Close HTML/&XML tag automatically"), CheckInsertHtmlCloseTag,
-                new ShortcutKey(true, true, true, Keys.X), // this adds a keyboard shortcut for Ctrl+Alt+Shift+X
-                settings.close_html_tag // this may check the plugin menu item on startup depending on settings
-                ); IdCloseHtmlTag = 13;
-
-            PluginBase.SetCommand(14, Translator.GetTranslatedMenuItem("---"), null);
-            PluginBase.SetCommand(15, Translator.GetTranslatedMenuItem("Get File Names Demo"), GetFileNamesDemo);
-            PluginBase.SetCommand(16, Translator.GetTranslatedMenuItem("Get Session File Names Demo"), GetSessionFileNamesDemo);
-            PluginBase.SetCommand(17, Translator.GetTranslatedMenuItem("Show files opened and closed this session"), ShowFilesOpenedAndClosedThisSession);
-            PluginBase.SetCommand(18, Translator.GetTranslatedMenuItem("Save Current Session Demo"), SaveCurrentSessionDemo);
-            PluginBase.SetCommand(19, Translator.GetTranslatedMenuItem("Print Scroll and Row Information"), PrintScrollInformation);
-            PluginBase.SetCommand(20, Translator.GetTranslatedMenuItem("Open a pop-up dialog"), OpenPopupDialog);
-            PluginBase.SetCommand(21, Translator.GetTranslatedMenuItem("---"), null);
-            PluginBase.SetCommand(22, Translator.GetTranslatedMenuItem("Allocate indicators demo"), AllocateIndicatorsDemo);
-            PluginBase.SetCommand(23, "Format SQL", FormatSQL);
-            if (FOLLOW_NPP_UI_LANGUAGE && (Npp.nppVersion[0] < 8 || (Npp.nppVersion[0] == 8 && (Npp.nppVersion[1] < 6 || (Npp.nppVersion[1] == 6 && Npp.nppVersion[2] <= 9)))))
-            {
-                // start listening to messages that aren't broadcast by the plugin manager (for versions of Notepad++ 8.6.9 or earlier, because later versions have NPPN_NATIVELANGCHANGED)
-                nppListener = new NppListener();
-                nppListener.AssignHandle(PluginBase.nppData._nppHandle);
-            }
+            //PluginBase.SetCommand(0, "Format SQL", FormatSQL);
+            PluginBase.SetCommand(0, "Parse Your SQL", ParseSQL);
+            PluginBase.SetCommand(1, "Review Your SQL", ReviewSQL);
+            PluginBase.SetCommand(2, "Format Your SQL", FormatSQL);
         }
         private static string GetCurrentEditorText()
         {
@@ -208,6 +158,14 @@ namespace Kbg.NppPluginNET
                 (uint)SciMsg.SCI_GOTOPOS,
                 position,
                 0);
+        }
+        private static void ReviewSQL()
+        {
+            MessageBox.Show(
+                "Review Engine Coming Soon.",
+                "Review Your SQL",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
         }
         private static void EnsureErrorPanel()
         {
@@ -289,7 +247,35 @@ namespace Kbg.NppPluginNET
 
             return result;
         }
+        private static void ParseSQL()
+        {
+            try
+            {
+                string sql = GetCurrentEditorText();
 
+                IList<ParseError> errors = ParseSql(sql);
+
+                if (errors != null && errors.Count > 0)
+                {
+                    ShowSqlErrors(ConvertParseErrors(errors));
+                    return;
+                }
+
+                MessageBox.Show(
+                    "No syntax errors found.",
+                    "Parse Your SQL",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    ex.ToString(),
+                    "Parse Your SQL",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
         private static void FormatSQL()
         {
             try
@@ -329,7 +315,7 @@ namespace Kbg.NppPluginNET
                 var formatter = new CustomSqlFormatterService();
                 string formattedsql = formatter.Format(sql);
                 SetCurrentEditorText(formattedsql);
-                HideSqlErrors(); 
+                HideSqlErrors();
             }
             catch (Exception ex)
             {
@@ -370,38 +356,8 @@ namespace Kbg.NppPluginNET
 
         static internal void SetToolBarIcons()
         {
-            string iconsToUseChars = settings.toolbar_icons.ToLower();
-            var iconInfo = new (Bitmap bmp, Icon icon, Icon iconDarkMode, int id, char representingChar)[]
-            {
-                (PluginNetResources.about_form_toolbar_bmp, PluginNetResources.about_form_toolbar, PluginNetResources.about_form_toolbar_darkmode, IdAboutForm, 'a'),
-                (PluginNetResources.selection_remembering_form_toolbar_bmp, PluginNetResources.selection_remembering_form_toolbar, PluginNetResources.selection_remembering_form_toolbar_darkmode, IdSelectionRememberingForm, 's'),
-                (PluginNetResources.close_html_tag_toolbar_bmp, PluginNetResources.close_html_tag_toolbar, PluginNetResources.close_html_tag_toolbar_darkmode, IdCloseHtmlTag, 'h'),
-            }
-                .Where(x => iconsToUseChars.IndexOf(x.representingChar) >= 0)
-                .OrderBy(x => iconsToUseChars.IndexOf(x.representingChar));
-            // order the icons according to their order in settings.toolbar_icons, and exclude those without their representing char listed
-
-            foreach ((Bitmap bmp, Icon icon, Icon iconDarkMode, int funcId, char representingChar) in iconInfo)
-            {
-                // create struct
-                toolbarIcons tbIcons = new toolbarIcons();
-
-                // add bmp's and icons
-                tbIcons.hToolbarBmp = bmp.GetHbitmap();
-                tbIcons.hToolbarIcon = icon.Handle;
-                tbIcons.hToolbarIconDarkMode = iconDarkMode.Handle;
-
-                // convert to c++ pointer
-                IntPtr pTbIcons = Marshal.AllocHGlobal(Marshal.SizeOf(tbIcons));
-                Marshal.StructureToPtr(tbIcons, pTbIcons, false);
-
-                // call Notepad++ api to add icons
-                Win32.SendMessage(PluginBase.nppData._nppHandle, (uint)NppMsg.NPPM_ADDTOOLBARICON_FORDARKMODE,
-                    PluginBase._funcItems.Items[funcId]._cmdID, pTbIcons);
-
-                // release pointer
-                Marshal.FreeHGlobal(pTbIcons);
-            }
+            // No toolbar icons are registered in the simplified plugin.
+            // This avoids referencing removed template command IDs.
         }
         private static IList<SqlErrorInfo>
     ConvertValidationIssues(
@@ -432,90 +388,8 @@ namespace Kbg.NppPluginNET
 
         public static void OnNotification(ScNotification notification)
         {
-            uint code = notification.Header.Code;
-            // This method is invoked whenever something is happening in notepad++
-            // use eg. as
-            // if (code == (uint)NppMsg.NPPN_xxx)
-            // { ... }
-            // or
-            //
-            // if (code == (uint)SciMsg.SCNxxx)
-            // { ... }
-            //// changing tabs
-            switch (code)
-            {
-            // when a file starts opening (but before it is fully loaded)
-            case (uint)NppMsg.NPPN_FILEBEFOREOPEN:
-                bufferFinishedOpening = false;
-                break;
-            // when a file is finished opening
-            case (uint)NppMsg.NPPN_BUFFERACTIVATED:
-                bufferFinishedOpening = true;
-                // When a new buffer is activated, we need to reset the connector to the Scintilla editing component.
-                // This is usually unnecessary, but if there are multiple instances or multiple views,
-                // we need to track which of the currently visible buffers are actually being edited.
-                Npp.editor = new ScintillaGateway(PluginBase.GetCurrentScintilla());
-                DoesCurrentLexerSupportCloseHtmlTag();
-                // track when it was opened
-                IntPtr bufferOpenedId = notification.Header.IdFrom;
-                activeFname = Npp.notepad.GetFilePath(bufferOpenedId);
-                filesOpenedClosed.Add((activeFname, DateTime.Now, true, 0));
-                modsSinceBufferOpened = 0;
-                return;
-            // when the lexer language changed, re-check whether this is a document where we close HTML tags.
-            // also display some text from the document and info about the current lexer if the name of the current file starts with "lexer test CSharpPluginPack".
-            case (uint)NppMsg.NPPN_LANGCHANGED:
-                if (Npp.notepad.GetCurrentFilePath().StartsWith("lexer test CSharpPluginPack"))
-                {
-                    MessageBox.Show($"The current line's text is {Npp.editor.GetCurLine().TrimEnd(new char[] {'\r', '\n'})}.\r\n" +
-                                    (Npp.editor.GetNamedStyles() < 2 ? "There are fewer than two named styles for this lexer.\r\n" : $"The first two named styles for this lexer are {Npp.editor.NameOfStyle(0)} and {Npp.editor.NameOfStyle(1)}.\r\n") +
-                                    "This notification appeared because the lexer language just changed and the name of the current file starts with \"lexer test CSharpPluginPack\"",
-                                    "CSharpPluginPack notification when lexer language is changed");
-                }
-                DoesCurrentLexerSupportCloseHtmlTag();
-                break;
-            // when closing a file
-            case (uint)NppMsg.NPPN_FILEBEFORECLOSE:
-                IntPtr bufferClosedId = notification.Header.IdFrom;
-                string bufferClosedPath = Npp.notepad.GetFilePath(bufferClosedId);
-                filesOpenedClosed.Add((bufferClosedPath, DateTime.Now, false, modsSinceBufferOpened));
-                return;
-            // the editor color scheme changed, so update form colors
-            case (uint)NppMsg.NPPN_WORDSTYLESUPDATED:
-                RestyleEverything();
-                return;
-            case (uint)SciMsg.SCN_CHARADDED:
-                DoInsertHtmlCloseTag(notification.Character);
-                break;
-            case (uint)SciMsg.SCN_MODIFIED:
-                modsSinceBufferOpened++;
-                break;
-            // this fires when the "Replace all" and "Replace in all open documents" actions of the Notepad++ find/replace form are used
-            // You may want to use this because beginning in Notepad++ 8.6.3,
-            //     some kinds of SCN_MODIFIED messages are no longer sent during those actions
-            //     (because sending messages can have a significant performance cost)
-            case (uint)NppMsg.NPPN_GLOBALMODIFIED:
-                // only increment modsSinceBufferOpened if it was a find/replace for the active file
-                // (this message fires once for each buffer modified in a "Replace in all open documents" action)
-                IntPtr bufferModifiedId = notification.Header.hwndFrom;
-                string bufferModified = Npp.notepad.GetFilePath(bufferModifiedId);
-                if (bufferModified == activeFname)
-                    modsSinceBufferOpened++;
-                break;
-            //if (code > int.MaxValue) // windows messages
-            //{
-            //    int wm = -(int)code;
-            //    }
-            //}
-            // set "Close HTML tag" menu item check at startup
-            case (uint)NppMsg.NPPN_READY:
-                settings.SetXmlMenuItemCheck();
-                break;
-            // reset translations when NPP native language changes
-            case (uint)NppMsg.NPPN_NATIVELANGCHANGED:
-                Translator.ResetTranslations(false);
-                break;
-            }
+            // Minimal formatter plugin: no template notification handling.
+            // Format SQL is executed only from the menu command.
         }
 
         static internal void PluginCleanUp()
@@ -528,7 +402,7 @@ namespace Kbg.NppPluginNET
             }
             isShuttingDown = true;
         }
-#endregion
+        #endregion
 
         #region " Menu functions "
 
@@ -732,7 +606,7 @@ The current scroll ratio is {Math.Round(scrollPercentage, 2)}%.
         {
             string[] fileNames = Npp.notepad.GetOpenFileNames();
             MessageBox.Show(fileNames.Length.ToString(), "Number of opened files:");
-                    
+
             foreach (string file in fileNames)
                 MessageBox.Show(file);
         }
@@ -997,4 +871,4 @@ You will get a compiler error if you do.";
         }
         #endregion
     }
-}   
+}

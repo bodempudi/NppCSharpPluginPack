@@ -9,7 +9,7 @@
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>NppDemo</RootNamespace>
-    <AssemblyName>CSharpPluginPack</AssemblyName>
+    <AssemblyName>SQLStandardFormatter</AssemblyName>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <OldToolsVersion>3.5</OldToolsVersion>
     <ProjectGuid>{EB8FC3A3-93E8-457B-B281-FAFA5119611A}</ProjectGuid>
@@ -75,6 +75,12 @@
     <RestorePackagesPath>$(MSBuildProjectDirectory)\packages</RestorePackagesPath>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="MSTest.TestAdapter">
+      <Version>4.2.3</Version>
+    </PackageReference>
+    <PackageReference Include="MSTest.TestFramework">
+      <Version>4.2.3</Version>
+    </PackageReference>
     <PackageReference Include="UnmanagedExports.Repack.Upgrade" Version="1.2.1" GeneratePathProperty="true">
       <ExcludeAssets>all</ExcludeAssets>
     </PackageReference>

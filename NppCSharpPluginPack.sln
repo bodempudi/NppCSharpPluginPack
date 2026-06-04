@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NppCSharpPluginPack", "NppC
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScriptFormatter.Core", "..\ScriptFormatter.Core\ScriptFormatter.Core.csproj", "{7EE64DB7-E57F-4221-82CE-BDE01FD1FC14}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScriptFormatter.Test", "..\ScriptFormatter.Test\ScriptFormatter.Test.csproj", "{C62BA041-5CDF-4E7F-888A-5B9906655EEC}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -31,6 +33,14 @@ Global
 		{7EE64DB7-E57F-4221-82CE-BDE01FD1FC14}.Release|x64.Build.0 = Release|Any CPU
 		{7EE64DB7-E57F-4221-82CE-BDE01FD1FC14}.Release|x86.ActiveCfg = Release|Any CPU
 		{7EE64DB7-E57F-4221-82CE-BDE01FD1FC14}.Release|x86.Build.0 = Release|Any CPU
+		{C62BA041-5CDF-4E7F-888A-5B9906655EEC}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{C62BA041-5CDF-4E7F-888A-5B9906655EEC}.Debug|x64.Build.0 = Debug|Any CPU
+		{C62BA041-5CDF-4E7F-888A-5B9906655EEC}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{C62BA041-5CDF-4E7F-888A-5B9906655EEC}.Debug|x86.Build.0 = Debug|Any CPU
+		{C62BA041-5CDF-4E7F-888A-5B9906655EEC}.Release|x64.ActiveCfg = Release|Any CPU
+		{C62BA041-5CDF-4E7F-888A-5B9906655EEC}.Release|x64.Build.0 = Release|Any CPU
+		{C62BA041-5CDF-4E7F-888A-5B9906655EEC}.Release|x86.ActiveCfg = Release|Any CPU
+		{C62BA041-5CDF-4E7F-888A-5B9906655EEC}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
